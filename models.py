@@ -1,3 +1,5 @@
+import psycopg2
+
 class Prodotto:
     def __init__(self, id_prodotto, codice, nome, prezzo, scorta_minima, giacenza):
         self.id = id_prodotto
@@ -72,3 +74,35 @@ def leggi_ultimi_movimenti(conn, limite=10):
     with conn.cursor() as cur:
         cur.execute(query, (limite,))
         return cur.fetchall()
+    
+def aggiungi_prodotto(conn, codice, nome, prezzo, scorta_minima):
+    if prezzo < 0:
+        print("ERRORE, il prezzo non puó essere negativo")
+        return False
+    elif scorta_minima < 0:
+        print("ERRORE, la scorta deve essere maggiore di 0")
+        return False
+    #indispensabile per mandare comandi ad SQL per leggere i risultati abbiamo bisogno di un cursore
+    
+    try:
+        with conn:
+            with conn.cursor() as cur:
+            #qui ordiniamo al cursore di eseguire il comando SQL
+                cur.execute(
+                
+                "INSERT INTO prodotti(codice, nome, prezzo, scorta_minima) VALUES(%s, %s, %s, %s)", 
+                (codice, nome, prezzo, scorta_minima) 
+                
+                )
+        
+            print(f"[OK] Prodotto {codice} aggiunto al catalogo.")
+            return True
+                
+    except:
+        print(f"[ERRORE] esiste gia un prodotto con il codice: {codice} ")
+            
+ 
+       
+
+        
+    

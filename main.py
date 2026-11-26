@@ -1,6 +1,7 @@
 import psycopg2
 from config import DB_CONFIG
 from models import carica_catalogo, leggi_ultimi_movimenti
+from models import aggiungi_prodotto
 
 
 def mostra_catalogo(catalogo):
@@ -28,6 +29,28 @@ def esegui_movimento(conn, catalogo, tipo):
         da_ordinare = prodotto.scorta_minima - prodotto.giacenza
         print(f"  [ALERT] Scorta minima violata! Approvvigionare almeno {da_ordinare} pz.")
 
+def nuovo_prodotto(conn):
+    codice = input("Inserisci il codice del prodotto (es ART-001): ").strip().upper()
+    nome = input("Inserisci nome prodotto: ").strip().upper()
+    while True:
+        try:
+            prezzo = float(input("Inserisci prezzo: "))
+        except ValueError:
+            print("[ERRORE] Inserisci un numero decimale")
+        
+        break
+       
+    while True: 
+        try:
+            scorta_minima = int(input("inserisci scorta: "))
+        except ValueError:
+            print("[ERRORE] inserisci un valore numerico")
+            
+        break
+         
+    aggiungi_prodotto(conn, codice, nome, prezzo, scorta_minima)
+
+
 
 def main():
     conn = psycopg2.connect(**DB_CONFIG)
@@ -39,6 +62,7 @@ def main():
             print("2. Registra CARICO merce (da fornitore)")
             print("3. Registra SCARICO merce (ordine cliente)")
             print("4. Ultimi 10 movimenti di magazzino")
+            print("5. Aggiungi nuovo prodotto a catalogo")
             print("0. Esci")
 
             scelta = input("Scegli un'opzione: ").strip()
@@ -53,6 +77,8 @@ def main():
                 print("\n--- ULTIMI MOVIMENTI ---")
                 for data, codice, nome, tipo, qta in leggi_ultimi_movimenti(conn):
                     print(f"{data.strftime('%Y-%m-%d %H:%M')} | {tipo:<7} | {codice} ({nome}) | {qta} pz")
+            elif scelta == "5":
+                nuovo_prodotto(conn)
             elif scelta == "0":
                 print("Chiusura programma.")
                 break
